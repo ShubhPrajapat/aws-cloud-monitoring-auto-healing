@@ -1,77 +1,245 @@
-# CloudWatchtower – Infrastructure Monitoring Dashboard
+# CloudWatchtower – AWS Cloud Monitoring & Auto-Healing Infrastructure
 
-A Python Flask application that displays live CPU, memory, disk, host and uptime information for the machine running the application. It stores metric snapshots in SQLite and exposes simple health and metrics APIs.
+An end-to-end cloud monitoring and automated recovery project built using AWS, Python, Flask, Prometheus, Grafana and Docker.
 
-## Features
+CloudWatchtower provides infrastructure visibility through a web dashboard, cloud monitoring, alert notifications and automated EC2 recovery.
 
-- Flask dashboard with responsive UI
-- CPU, RAM and disk usage using `psutil`
-- Hostname, operating system and system uptime
-- `/health` application health endpoint
-- `/api/metrics` JSON metrics endpoint
-- `/api/history` recent SQLite metric snapshots
-- Gunicorn-ready for deployment
+## Project Overview
 
-## Requirements
+CloudWatchtower demonstrates how cloud infrastructure can be monitored and maintained using AWS services and open-source monitoring tools.
+
+The project combines AWS CloudWatch monitoring with Prometheus and Grafana to provide infrastructure metrics, while AWS Lambda enables automated recovery actions.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[EC2 Ubuntu Instance] --> B[Flask Dashboard]
+    B --> C[Nginx]
+    C --> D[Gunicorn]
+
+    A --> E[CloudWatch Agent]
+    A --> F[Node Exporter]
+
+    E --> G[AWS CloudWatch]
+    G --> H[CloudWatch Alarms]
+
+    H --> I[SNS Email Notifications]
+    H --> J[AWS Lambda]
+    J --> K[EC2 Recovery Action]
+
+    F --> L[Prometheus]
+    L --> M[Grafana Dashboard]
+```
+
+## Key Features
+
+- Real-time infrastructure monitoring dashboard.
+- CPU, memory and disk utilization monitoring.
+- Hostname, operating system and uptime information.
+- AWS CloudWatch metrics integration.
+- CloudWatch alarms for infrastructure monitoring.
+- SNS email notifications.
+- AWS Lambda-based EC2 recovery automation.
+- Prometheus metrics collection.
+- Grafana monitoring dashboards.
+- Node Exporter for system-level metrics.
+- Docker Compose-based monitoring stack.
+- Nginx and Gunicorn application deployment.
+- Flask health and metrics APIs.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Cloud Platform | AWS |
+| Compute | Amazon EC2 |
+| Monitoring | CloudWatch, Prometheus |
+| Visualization | Grafana |
+| Automation | AWS Lambda, Python |
+| Notifications | Amazon SNS |
+| Backend | Python, Flask |
+| System Monitoring | Node Exporter, psutil |
+| Containers | Docker, Docker Compose |
+| Web Server | Nginx, Gunicorn |
+| Operating System | Ubuntu Linux |
+| Version Control | Git, GitHub |
+
+## Project Structure
+
+```text
+aws-cloud-monitoring-auto-healing/
+│
+├── app.py
+├── requirements.txt
+├── Procfile
+├── README.md
+├── .env.example
+├── .gitignore
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── dashboard.js
+│
+├── templates/
+│   └── dashboard.html
+│
+└── observability/
+    ├── monitoring/
+    │   ├── prometheus.yml
+    │   ├── docker-compose.yml
+    │   └── cloudwatch-agent-config.json
+    │
+    ├── lambda/
+    │   └── auto_heal.py
+    │
+    ├── scripts/
+    │   ├── install_node_exporter.sh
+    │   └── test_auto_heal.sh
+    │
+    └── docs/
+        ├── runbook.md
+        └── lambda-iam-policy.json
+```
+
+## Monitoring and Automation Workflow
+
+### 1. Infrastructure Monitoring
+
+Amazon EC2 hosts the Flask application and monitoring components.
+
+The CloudWatch Agent collects system-level metrics, while Node Exporter exposes host metrics for Prometheus.
+
+### 2. Metrics Visualization
+
+Prometheus collects metrics and Grafana provides dashboards for infrastructure monitoring and analysis.
+
+### 3. Alert Notifications
+
+CloudWatch alarms monitor configured infrastructure metrics and trigger SNS notifications when alarm conditions are met.
+
+### 4. Automated Recovery
+
+AWS Lambda performs configured EC2 recovery actions when triggered by the monitoring workflow.
+
+This reduces the need for manual intervention during supported failure scenarios.
+
+## Flask Application Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `/` | Infrastructure dashboard |
+| `/health` | Application health check |
+| `/api/metrics` | Current system metrics |
+| `/api/history` | Historical metric snapshots |
+
+## Run Locally
+
+### Prerequisites
 
 - Python 3.10+
+- Git
 - pip
-- Git (optional, for version control)
 
-## Run locally (Windows PowerShell)
+### Installation
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-python app.py
+Clone the repository:
+
+```bash
+git clone https://github.com/ShubhPrajapat/aws-cloud-monitoring-auto-healing.git
+cd aws-cloud-monitoring-auto-healing
 ```
 
-Open http://127.0.0.1:5000
-
-If PowerShell blocks virtual-environment activation, use the environment's Python directly:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe app.py
-```
-
-## Run locally (Linux / macOS)
+Create a virtual environment:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Configure environment variables:
+
+```bash
 cp .env.example .env
+```
+
+Start the application:
+
+```bash
 python app.py
 ```
 
-## API endpoints
+Open:
 
-| Endpoint | Purpose |
-|---|---|
-| `/` | Web dashboard |
-| `/health` | Application health response |
-| `/api/metrics` | Current host metrics (JSON) |
-| `/api/history` | Latest 20 stored snapshots |
+```text
+http://127.0.0.1:5000
+```
 
-## Production note
+## Monitoring Stack
 
-The metrics endpoints are intended for development and a controlled demo. Before exposing this application publicly, put it behind an appropriate access-control layer and restrict access to operational endpoints. Do not expose host metrics or administrative endpoints to the public internet without authentication and network controls. Use a strong `SECRET_KEY`, disable Flask debug mode, and run behind Nginx with Gunicorn.
+The monitoring configuration is available under:
 
-## Planned project phases
+```text
+observability/monitoring/
+```
 
-1. Local Flask application
-2. GitHub repository and documentation
-3. AWS VPC and EC2 deployment
-4. CloudWatch alarms and SNS notifications
-5. Python Lambda recovery automation
-6. Prometheus and Grafana integration
-7. Failure simulation, verification and screenshots
+Start the Docker Compose monitoring stack from that directory:
 
-## Cost and security
+```bash
+cd observability/monitoring
+docker compose up -d
+```
 
-AWS resources may incur charges. Create a billing budget/alerts before provisioning resources, use the smallest suitable instance, and stop or delete resources when finished. Never commit AWS credentials, private keys, `.env` files, or database files to GitHub.
+Check running containers:
+
+```bash
+docker ps
+```
+
+Prometheus and Grafana are configured through the monitoring stack. Access them using the configured server endpoints and network permissions.
+
+## Security Considerations
+
+- AWS IAM roles are used for EC2 permissions.
+- AWS credentials and private keys must never be committed.
+- Environment files are excluded through `.gitignore`.
+- Flask debug mode should remain disabled in production.
+- Restrict access to monitoring dashboards and operational endpoints.
+- Use appropriate security group rules.
+- Monitor AWS resource usage and billing.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience with:
+
+- AWS EC2 deployment and administration.
+- CloudWatch metrics and alarms.
+- IAM roles and permissions.
+- Python-based automation using AWS Lambda.
+- SNS alerting workflows.
+- Docker and Docker Compose.
+- Prometheus metrics collection.
+- Grafana dashboard configuration.
+- Linux system administration.
+- Nginx and Gunicorn deployment.
+- Git and GitHub version control.
+
+## Author
+
+**Shubham Prajapat**
+
+GitHub: https://github.com/ShubhPrajapat
+
+---
+
+**Project:** CloudWatchtower – AWS Cloud Monitoring & Auto-Healing Infrastructure
+
+**Purpose:** Hands-on cloud computing, monitoring, automation and DevOps portfolio project.
