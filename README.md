@@ -232,6 +232,22 @@ Through this project, I gained practical experience with:
 - Nginx and Gunicorn deployment.
 - Git and GitHub version control.
 
+## 📸 Project Screenshots
+
+### CloudWatch Monitoring
+![CloudWatch Monitoring](screenshots/cloudwatch.png)
+
+### CloudWatchtower Dashboard
+![Application Dashboard](screenshots/dashboard.png)
+
+### Grafana Monitoring
+![Grafana Overview](screenshots/grafana-overview.png)
+
+![Grafana Metrics](screenshots/grafana-metrics.png)
+
+### Prometheus Monitoring
+![Prometheus Dashboard](screenshots/prometheus.png)
+
 ## Author
 
 **Shubham Prajapat**
