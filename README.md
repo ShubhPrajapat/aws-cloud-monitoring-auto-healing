@@ -12,24 +12,53 @@ The project combines AWS CloudWatch monitoring with Prometheus and Grafana to pr
 
 ## Architecture
 
+
+## 🏗️ AWS Architecture
+
 ```mermaid
-flowchart TD
-    A[EC2 Ubuntu Instance] --> B[Flask Dashboard]
-    B --> C[Nginx]
-    C --> D[Gunicorn]
+flowchart TB
+    USER([User / Browser])
 
-    A --> E[CloudWatch Agent]
-    A --> F[Node Exporter]
+    subgraph AWS["AWS Cloud — ap-south-1"]
+        subgraph EC2["Amazon EC2 — Ubuntu"]
+            NGINX["Nginx Reverse Proxy"]
+            GUNICORN["Gunicorn"]
+            FLASK["Flask Application<br/>CloudWatchtower Dashboard"]
 
-    E --> G[AWS CloudWatch]
-    G --> H[CloudWatch Alarms]
+            NGINX --> GUNICORN
+            GUNICORN --> FLASK
 
-    H --> I[SNS Email Notifications]
-    H --> J[AWS Lambda]
-    J --> K[EC2 Recovery Action]
+            subgraph MON["Docker Monitoring Stack"]
+                NODE["Node Exporter"]
+                PROM["Prometheus"]
+                GRAF["Grafana Dashboards"]
 
-    F --> L[Prometheus]
-    L --> M[Grafana Dashboard]
+                NODE -->|"Host metrics"| PROM
+                PROM -->|"Metrics queries"| GRAF
+            end
+
+            CWAGENT["Amazon CloudWatch Agent"]
+        end
+
+        CW["Amazon CloudWatch<br/>Metrics & Alarms"]
+        SNS["Amazon SNS"]
+        EMAIL["Email Notifications"]
+        LAMBDA["AWS Lambda<br/>Auto-Healing Function"]
+    end
+
+    USER -->|"HTTP"| NGINX
+
+    CWAGENT -->|"EC2 system metrics"| CW
+    CW -->|"Alarm notification"| SNS
+    SNS --> EMAIL
+    SNS -->|"Alarm event"| LAMBDA
+    LAMBDA -->|"Recovery action"| EC2
+
+    style AWS fill:#fff3e0,stroke:#e68a00,stroke-width:2px
+    style EC2 fill:#e8f1ff,stroke:#3973ac,stroke-width:2px
+    style MON fill:#e8f7ed,stroke:#269653,stroke-width:1px
+</mermaid>
+```
 ```
 
 ## Key Features
